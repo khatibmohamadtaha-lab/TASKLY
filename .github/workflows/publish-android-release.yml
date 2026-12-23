@@ -1,0 +1,98 @@
+name: Publish TASKLY Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: Semantic version name, such as 1.1.0
+        required: true
+        type: string
+      version_code:
+        description: Integer 3 or higher, greater than the installed baseline and all previous releases
+        required: true
+        type: number
+      release_notes:
+        description: Public release notes included in the manifest and GitHub Release
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      VITE_GITHUB_REPOSITORY: ${{ github.repository }}
+      VITE_APP_VERSION_NAME: ${{ inputs.version_name }}
+      VITE_APP_VERSION_CODE: ${{ inputs.version_code }}
+      TASKLY_REPOSITORY: ${{ github.repository }}
+      TASKLY_VERSION_NAME: ${{ inputs.version_name }}
+      TASKLY_VERSION_CODE: ${{ inputs.version_code }}
+      TASKLY_RELEASE_NOTES: ${{ inputs.release_notes }}
+      TASKLY_APK_PATH: android/app/build/outputs/apk/release/app-release.apk
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install dependencies and build web assets
+        run: |
+          npm ci
+          npm run typecheck
+          npm run android:sync
+
+      - name: Load protected release keystore
+        shell: bash
+        env:
+          TASKLY_RELEASE_KEYSTORE_BASE64: ${{ secrets.TASKLY_RELEASE_KEYSTORE_BASE64 }}
+          TASKLY_RELEASE_STORE_PASSWORD: ${{ secrets.TASKLY_RELEASE_STORE_PASSWORD }}
+          TASKLY_RELEASE_KEY_ALIAS: ${{ secrets.TASKLY_RELEASE_KEY_ALIAS }}
+          TASKLY_RELEASE_KEY_PASSWORD: ${{ secrets.TASKLY_RELEASE_KEY_PASSWORD }}
+        run: |
+          test -n "$TASKLY_RELEASE_KEYSTORE_BASE64"
+          test -n "$TASKLY_RELEASE_STORE_PASSWORD"
+          test -n "$TASKLY_RELEASE_KEY_ALIAS"
+          test -n "$TASKLY_RELEASE_KEY_PASSWORD"
+          printf '%s' "$TASKLY_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/taskly-release.jks"
+          test -s "$RUNNER_TEMP/taskly-release.jks"
+          echo "TASKLY_RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/taskly-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed Android release
+        env:
+          TASKLY_RELEASE_STORE_PASSWORD: ${{ secrets.TASKLY_RELEASE_STORE_PASSWORD }}
+          TASKLY_RELEASE_KEY_ALIAS: ${{ secrets.TASKLY_RELEASE_KEY_ALIAS }}
+          TASKLY_RELEASE_KEY_PASSWORD: ${{ secrets.TASKLY_RELEASE_KEY_PASSWORD }}
+        run: |
+          ./android/gradlew --no-daemon -p android :app:assembleRelease \
+            -PversionCode="$TASKLY_VERSION_CODE" \
+            -PversionName="$TASKLY_VERSION_NAME"
+
+      - name: Generate checksum manifest
+        run: node scripts/create-update-manifest.mjs
+
+      - name: Publish public GitHub Release and manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          tag="v$TASKLY_VERSION_NAME"
+          apk_label="taskly-v$TASKLY_VERSION_NAME.apk"
+          gh release create "$tag" \
+            "$TASKLY_APK_PATH#$apk_label" \
+            "$(dirname "$TASKLY_APK_PATH")/latest.json#latest.json" \
+            --title "TASKLY $TASKLY_VERSION_NAME" \
+            --notes "$TASKLY_RELEASE_NOTES"
