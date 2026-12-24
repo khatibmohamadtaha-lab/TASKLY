@@ -1,6 +1,11 @@
 import type { AppData, Category, Priority, Project, Settings, Task } from '../types';
 
 const STORAGE_KEY = 'taskflow_khatib_data_v1';
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null;
+}
 
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'cat-work', name: 'Work', nameFa: 'کاری', color: '#3B82F6', icon: 'briefcase' },
@@ -29,7 +34,6 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 function emptyData(): AppData {
-  const now = new Date().toISOString();
   return {
     tasks: [],
     categories: DEFAULT_CATEGORIES,
@@ -68,59 +72,70 @@ export function makeTask(partial: Partial<Task> & { title: string }, defaultPrio
   };
 }
 
-function sanitizeTask(t: any): Task | null {
-  if (!t || typeof t !== 'object' || typeof t.title !== 'string' || !t.title.trim()) return null;
+function sanitizeTask(value: unknown): Task | null {
+  if (!isRecord(value) || typeof value.title !== 'string' || !value.title.trim()) return null;
+  const task = value;
+  const title = value.title;
+  const subtasks = Array.isArray(task.subtasks)
+    ? task.subtasks
+        .filter((subtask): subtask is UnknownRecord => isRecord(subtask) && typeof subtask.title === 'string')
+        .map((subtask) => ({
+          id: typeof subtask.id === 'string' ? subtask.id : uid('sub'),
+          title: subtask.title as string,
+          done: !!subtask.done,
+        }))
+    : [];
+
   return {
-    id: typeof t.id === 'string' ? t.id : uid('task'),
-    title: t.title,
-    description: typeof t.description === 'string' ? t.description : '',
-    completed: !!t.completed,
-    priority: (['low', 'medium', 'high', 'urgent'].includes(t.priority) ? t.priority : 'medium') as Priority,
-    dueDate: typeof t.dueDate === 'string' ? t.dueDate : null,
-    dueTime: typeof t.dueTime === 'string' ? t.dueTime : null,
-    reminderAt: typeof t.reminderAt === 'string' ? t.reminderAt : null,
-    categoryId: typeof t.categoryId === 'string' ? t.categoryId : null,
-    projectId: typeof t.projectId === 'string' ? t.projectId : null,
-    tags: Array.isArray(t.tags) ? t.tags.filter((x: unknown) => typeof x === 'string') : [],
-    subtasks: Array.isArray(t.subtasks)
-      ? t.subtasks
-          .filter((s: any) => s && typeof s.title === 'string')
-          .map((s: any) => ({ id: s.id || uid('sub'), title: s.title, done: !!s.done }))
-      : [],
-    notes: typeof t.notes === 'string' ? t.notes : '',
-    recurrence: (['none', 'daily', 'weekly', 'monthly'].includes(t.recurrence) ? t.recurrence : 'none') as Task['recurrence'],
-    createdAt: typeof t.createdAt === 'string' ? t.createdAt : new Date().toISOString(),
-    updatedAt: typeof t.updatedAt === 'string' ? t.updatedAt : new Date().toISOString(),
-    completedAt: typeof t.completedAt === 'string' ? t.completedAt : null,
-    order: typeof t.order === 'number' ? t.order : Date.now(),
+    id: typeof task.id === 'string' ? task.id : uid('task'),
+    title,
+    description: typeof task.description === 'string' ? task.description : '',
+    completed: !!task.completed,
+    priority: (typeof task.priority === 'string' && ['low', 'medium', 'high', 'urgent'].includes(task.priority) ? task.priority : 'medium') as Priority,
+    dueDate: typeof task.dueDate === 'string' ? task.dueDate : null,
+    dueTime: typeof task.dueTime === 'string' ? task.dueTime : null,
+    reminderAt: typeof task.reminderAt === 'string' ? task.reminderAt : null,
+    categoryId: typeof task.categoryId === 'string' ? task.categoryId : null,
+    projectId: typeof task.projectId === 'string' ? task.projectId : null,
+    tags: Array.isArray(task.tags) ? task.tags.filter((tag): tag is string => typeof tag === 'string') : [],
+    subtasks,
+    notes: typeof task.notes === 'string' ? task.notes : '',
+    recurrence: (typeof task.recurrence === 'string' && ['none', 'daily', 'weekly', 'monthly'].includes(task.recurrence) ? task.recurrence : 'none') as Task['recurrence'],
+    createdAt: typeof task.createdAt === 'string' ? task.createdAt : new Date().toISOString(),
+    updatedAt: typeof task.updatedAt === 'string' ? task.updatedAt : new Date().toISOString(),
+    completedAt: typeof task.completedAt === 'string' ? task.completedAt : null,
+    order: typeof task.order === 'number' ? task.order : Date.now(),
   };
 }
 
-function sanitizeData(raw: any): AppData {
+function sanitizeData(value: unknown): AppData {
   const base = emptyData();
-  if (!raw || typeof raw !== 'object') return base;
+  if (!isRecord(value)) return base;
+  const raw = value;
+  const profile = isRecord(raw.profile) ? raw.profile : {};
+  const settings = isRecord(raw.settings) ? raw.settings : {};
   return {
-    tasks: Array.isArray(raw.tasks) ? raw.tasks.map(sanitizeTask).filter(Boolean) : [],
-    categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : base.categories,
-    projects: Array.isArray(raw.projects) && raw.projects.length ? raw.projects : base.projects,
+    tasks: Array.isArray(raw.tasks) ? raw.tasks.map(sanitizeTask).filter((task): task is Task => task !== null) : [],
+    categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories as Category[] : base.categories,
+    projects: Array.isArray(raw.projects) && raw.projects.length ? raw.projects as Project[] : base.projects,
     profile: {
-      name: raw.profile?.name || '',
-      email: raw.profile?.email || '',
-      bio: raw.profile?.bio || '',
+      name: typeof profile.name === 'string' ? profile.name : '',
+      email: typeof profile.email === 'string' ? profile.email : '',
+      bio: typeof profile.bio === 'string' ? profile.bio : '',
     },
     settings: {
       ...DEFAULT_SETTINGS,
-      ...(raw.settings || {}),
+      ...settings,
       calendar:
-        raw.settings?.calendar === 'gregorian' || raw.settings?.calendar === 'persian'
-          ? raw.settings.calendar
-          : raw.settings?.language === 'fa'
+        settings.calendar === 'gregorian' || settings.calendar === 'persian'
+          ? settings.calendar
+          : settings.language === 'fa'
             ? 'persian'
             : 'gregorian',
       timeFormat:
-        raw.settings?.timeFormat === '12h' || raw.settings?.timeFormat === '24h'
-          ? raw.settings.timeFormat
-          : raw.settings?.language === 'fa'
+        settings.timeFormat === '12h' || settings.timeFormat === '24h'
+          ? settings.timeFormat
+          : settings.language === 'fa'
             ? '24h'
             : '12h',
     },
@@ -141,7 +156,7 @@ export function loadData(): AppData {
 export function saveData(data: AppData): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
+  } catch {
     // storage full or unavailable — ignore to avoid crashing the app
   }
 }

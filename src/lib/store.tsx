@@ -136,7 +136,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...d,
         tasks: d.tasks.map((t) => {
           if (t.id !== id) return t;
-          let next = touch(t, patch);
+          const next = touch(t, patch);
           // recurring task completed → spawn next occurrence
           if (patch.completed === true && !t.completed && t.recurrence !== 'none') {
             if (next.dueDate) {

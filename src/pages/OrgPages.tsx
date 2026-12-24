@@ -8,7 +8,7 @@ const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'
 const ICONS = ['briefcase', 'heart', 'activity', 'book', 'star', 'home'] as const;
 
 export function ProjectsPage() {
-  const { t, data, lang, addProject, updateProject, deleteProject } = useStore();
+  const { t, data, addProject, updateProject, deleteProject } = useStore();
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);

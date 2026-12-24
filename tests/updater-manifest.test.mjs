@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getManifestUrl, isUpdateAvailable, parseUpdateManifest } from '../src/lib/updateManifest.ts';
+import { validateRelease } from '../scripts/validate-release.mjs';
 
 const repository = 'khatibgroup/taskly';
 const manifestScript = fileURLToPath(new URL('../scripts/create-update-manifest.mjs', import.meta.url));
@@ -55,5 +56,37 @@ test('rejects publishing a versionCode that is not newer than the installed base
       assert.match(error.stderr.toString(), /installed baseline versionCode 2/);
       return true;
     },
+  );
+});
+
+test('requires a release versionCode greater than every published manifest', async () => {
+  const fetchMock = async (url) => {
+    if (url.startsWith('https://api.github.com/')) {
+      return { ok: true, json: async () => [{
+        tag_name: 'v1.4.0',
+        assets: [{ name: 'latest.json', browser_download_url: 'https://github.com/release/latest.json' }],
+      }] };
+    }
+    return { ok: true, json: async () => ({ versionCode: 8 }) };
+  };
+
+  await assert.rejects(
+    validateRelease(repository, '1.5.0', '8', fetchMock),
+    /greater than the highest published versionCode 8/,
+  );
+  assert.deepEqual(
+    await validateRelease(repository, '1.5.0', '9', fetchMock),
+    { versionCode: 9, maxPublishedVersionCode: 8 },
+  );
+});
+
+test('rejects reusing a published release tag', async () => {
+  const fetchMock = async () => ({
+    ok: true,
+    json: async () => [{ tag_name: 'v1.5.0', assets: [] }],
+  });
+  await assert.rejects(
+    validateRelease(repository, '1.5.0', '9', fetchMock),
+    /Release tag v1.5.0 already exists/,
   );
 });

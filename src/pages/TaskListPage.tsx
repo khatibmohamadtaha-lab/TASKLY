@@ -5,10 +5,8 @@ import { EmptyState } from '../components/ui';
 import { TaskItem } from '../components/TaskItem';
 import { TaskDialog } from '../components/TaskDialog';
 import { ConfirmDialog } from '../components/ui';
-import { isOverdue, todayISO } from '../lib/date';
 import { PRIORITY_ORDER } from '../types';
 import type { Task } from '../types';
-import type { TranslationKey } from '../lib/i18n';
 import { cn } from '../lib/utils';
 
 export type SortKey = 'newest' | 'oldest' | 'due' | 'priority' | 'alpha';

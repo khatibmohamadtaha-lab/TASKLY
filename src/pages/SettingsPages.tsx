@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Check, Database, Download, Globe, LayoutDashboard, Moon, Palette, Sun, Upload } from 'lucide-react';
+import { Database, Download, LayoutDashboard, Moon, Sun, Upload } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { ConfirmDialog, Field, PageHeader, SectionHeader, inputCls } from '../components/ui';
 import { cn } from '../lib/utils';
@@ -275,7 +275,7 @@ export function SettingsPage() {
 }
 
 export function ProfilePage() {
-  const { t, data, lang, updateProfile, pushToast } = useStore();
+  const { t, data, updateProfile, pushToast } = useStore();
   const [name, setName] = useState(data.profile.name);
   const [email, setEmail] = useState(data.profile.email);
   const [bio, setBio] = useState(data.profile.bio);

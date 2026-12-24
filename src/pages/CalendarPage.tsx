@@ -18,12 +18,11 @@ import {
 } from '../lib/date';
 import { cn } from '../lib/utils';
 import type { Task } from '../types';
-import type { TranslationKey } from '../lib/i18n';
 
 type View = 'month' | 'week' | 'day';
 
 export function CalendarPage() {
-  const { t, data, lang, toggleTask, deleteTask, duplicateTask, updateSettings } = useStore();
+  const { t, data, lang, toggleTask, deleteTask } = useStore();
   const [view, setView] = useState<View>('month');
   const [cursor, setCursor] = useState(() => new Date());
   const [selected, setSelected] = useState(todayISO());
