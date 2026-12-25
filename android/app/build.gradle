@@ -34,6 +34,17 @@ android {
             resValue "string", "title_activity_main", "TASKLY Creator"
         }
     }
+
+    // Each flavor packages its own Capacitor web bundle.
+    sourceSets {
+        public {
+            assets.srcDirs = ['src/public/assets']
+        }
+        creator {
+            assets.srcDirs = ['src/creator/assets']
+        }
+    }
+
     defaultConfig {
         applicationId "com.khatibgroup.taskflow"
         minSdkVersion rootProject.ext.minSdkVersion
