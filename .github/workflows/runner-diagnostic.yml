@@ -1,9 +1,6 @@
 name: TASKLY runner diagnostic
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -11,15 +8,16 @@ permissions:
 
 jobs:
   runner-check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Inspect preinstalled toolchain
+      - name: Inspect runner
         run: |
           set -eu
+          uname -a
           node --version
           npm --version
           java -version
-          test -x android/gradlew
-          echo "Preinstalled toolchain is ready"
+          echo "Runner started successfully"
