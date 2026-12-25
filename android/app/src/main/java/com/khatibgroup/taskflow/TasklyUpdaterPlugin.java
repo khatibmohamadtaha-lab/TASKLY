@@ -31,6 +31,7 @@ public class TasklyUpdaterPlugin extends Plugin {
     private static final long MAX_APK_BYTES = 250L * 1024L * 1024L;
     private static final int MAX_MANIFEST_BYTES = 1024 * 1024;
     private static final String APK_MIME_TYPE = "application/vnd.android.package-archive";
+    private static final String SUPABASE_RELEASE_HOST = "tuwqjjvjdxatsdatcaid.supabase.co";
     private static final String[] ALLOWED_GITHUB_HOSTS = {
         "github.com",
         "release-assets.githubusercontent.com",
@@ -58,12 +59,13 @@ public class TasklyUpdaterPlugin extends Plugin {
     @PluginMethod
     public void fetchManifest(PluginCall call) {
         String url = call.getString("url");
+        String apiKey = call.getString("apiKey");
         if (url == null || url.isEmpty()) {
             call.reject("A manifest URL is required.", "INVALID_URL");
             return;
         }
         runAsync(call, () -> {
-            HttpURLConnection connection = openGitHubConnection(url);
+            HttpURLConnection connection = openUpdateConnection(url, apiKey);
             try {
                 int contentLength = connection.getContentLength();
                 if (contentLength > MAX_MANIFEST_BYTES) {
@@ -111,7 +113,7 @@ public class TasklyUpdaterPlugin extends Plugin {
             File verifiedFile = new File(updateDirectory, "taskly-update.apk");
             HttpURLConnection connection = null;
             try {
-                connection = openGitHubConnection(url);
+                connection = openUpdateConnection(url, null);
                 int contentLength = connection.getContentLength();
                 if (contentLength > MAX_APK_BYTES) {
                     throw new IOException("The APK exceeds the 250 MB download limit.");
@@ -253,15 +255,16 @@ public class TasklyUpdaterPlugin extends Plugin {
         worker.start();
     }
 
-    private HttpURLConnection openGitHubConnection(String rawUrl) throws IOException {
+    private HttpURLConnection openUpdateConnection(String rawUrl, String apiKey) throws IOException {
         URL current = new URL(rawUrl);
         for (int redirects = 0; redirects <= 5; redirects++) {
-            requireAllowedGitHubUrl(current);
+            requireAllowedUpdateUrl(current);
             HttpURLConnection connection = (HttpURLConnection) current.openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(30000);
             connection.setRequestProperty("User-Agent", "TASKLY-Android-Updater");
+            if (apiKey != null && !apiKey.isEmpty()) connection.setRequestProperty("apikey", apiKey);
             connection.setRequestProperty("Accept-Encoding", "identity");
             int status = connection.getResponseCode();
             if (status >= 300 && status < 400) {
@@ -277,13 +280,13 @@ public class TasklyUpdaterPlugin extends Plugin {
                 connection.disconnect();
                 throw new IOException("GitHub returned HTTP " + status + ".");
             }
-            requireAllowedGitHubUrl(connection.getURL());
+            requireAllowedUpdateUrl(connection.getURL());
             return connection;
         }
         throw new IOException("The GitHub download redirected too many times.");
     }
 
-    private void requireAllowedGitHubUrl(URL url) throws IOException {
+    private void requireAllowedUpdateUrl(URL url) throws IOException {
         if (
             !"https".equalsIgnoreCase(url.getProtocol()) ||
             (url.getPort() != -1 && url.getPort() != 443) ||
@@ -292,6 +295,7 @@ public class TasklyUpdaterPlugin extends Plugin {
             throw new IOException("Only HTTPS GitHub release URLs are allowed.");
         }
         String host = url.getHost().toLowerCase(Locale.ROOT);
+        if (SUPABASE_RELEASE_HOST.equals(host)) return;
         for (String allowedHost : ALLOWED_GITHUB_HOSTS) {
             if (allowedHost.equals(host)) return;
         }
