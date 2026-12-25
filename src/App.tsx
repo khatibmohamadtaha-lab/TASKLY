@@ -14,6 +14,9 @@ import { SettingsPage, ProfilePage } from './pages/SettingsPages';
 import { WeeklyReportsPage } from './pages/WeeklyReportsPage';
 import { TaskDialog } from './components/TaskDialog';
 import { UpdateProvider } from './lib/updateContext';
+import { CreatorConsolePage } from './pages/CreatorConsolePage';
+
+const isCreatorEdition = import.meta.env.VITE_TASKLY_EDITION === 'creator';
 
 function AmbientBackground() {
   return (
@@ -80,6 +83,8 @@ function Shell() {
         return <StatsPage />;
       case 'reports':
         return <WeeklyReportsPage />;
+      case 'creator':
+        return isCreatorEdition ? <CreatorConsolePage /> : <DashboardPage />;
       case 'settings':
         return <SettingsPage />;
       case 'profile':
@@ -92,7 +97,7 @@ function Shell() {
   return (
     <div className="relative min-h-screen">
       <AmbientBackground />
-      <Sidebar route={route} onNavigate={navigate} open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <Sidebar route={route} onNavigate={navigate} open={menuOpen} onClose={() => setMenuOpen(false)} isCreatorEdition={isCreatorEdition} />
       <div className="relative z-10 lg:ps-[calc(18rem+2rem)]">
         <Header />
         <main key={route} className="mx-auto max-w-7xl animate-[pagein_.35s_cubic-bezier(.22,1,.36,1)] px-4 py-8 pb-32 sm:px-6 lg:pb-12">
