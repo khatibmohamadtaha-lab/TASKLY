@@ -19,6 +19,21 @@ def verifyReleaseSigning = tasks.register('verifyReleaseSigning') {
 android {
     namespace "com.khatibgroup.taskflow"
     compileSdk rootProject.ext.compileSdkVersion
+    flavorDimensions "edition"
+    productFlavors {
+        public {
+            dimension "edition"
+            resValue "string", "app_name", "TASKLY"
+            resValue "string", "title_activity_main", "TASKLY"
+        }
+        creator {
+            dimension "edition"
+            applicationIdSuffix ".creator"
+            versionNameSuffix "-creator"
+            resValue "string", "app_name", "TASKLY Creator"
+            resValue "string", "title_activity_main", "TASKLY Creator"
+        }
+    }
     defaultConfig {
         applicationId "com.khatibgroup.taskflow"
         minSdkVersion rootProject.ext.minSdkVersion
