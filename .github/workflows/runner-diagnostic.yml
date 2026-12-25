@@ -15,14 +15,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Inspect preinstalled build tools
+      - name: Inspect preinstalled toolchain
         run: |
-          echo "Node:"
-          node --version || true
-          echo "npm:"
-          npm --version || true
-          echo "Java:"
-          java -version || true
-          echo "Android SDK:"
-          echo "$ANDROID_HOME"
-          test -x android/gradlew && echo "Gradle wrapper found"
+          set -eu
+          node --version
+          npm --version
+          java -version
+          test -x android/gradlew
+          echo "Preinstalled toolchain is ready"
