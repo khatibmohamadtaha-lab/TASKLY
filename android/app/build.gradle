@@ -21,12 +21,12 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
     flavorDimensions "edition"
     productFlavors {
-        public {
+        create("public") {
             dimension "edition"
             resValue "string", "app_name", "TASKLY"
             resValue "string", "title_activity_main", "TASKLY"
         }
-        creator {
+        create("creator") {
             dimension "edition"
             applicationIdSuffix ".creator"
             versionNameSuffix "-creator"
