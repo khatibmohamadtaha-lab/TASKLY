@@ -1,0 +1,10 @@
+project_id = "taskly"
+
+[functions.latest-release]
+verify_jwt = false
+
+[functions.create-release-upload]
+verify_jwt = true
+
+[functions.finalize-release]
+verify_jwt = true
