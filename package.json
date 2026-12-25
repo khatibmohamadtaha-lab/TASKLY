@@ -15,7 +15,8 @@
     "android:open": "cap open android",
     "build:public": "node scripts/build-edition.mjs public",
     "build:creator": "node scripts/build-edition.mjs creator",
-    "android:sync:creator": "npm run build:creator && cap sync android"
+    "android:sync:creator": "npm run build:creator && cap sync android",
+    "android:build:debug": "node scripts/build-android-debug.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
