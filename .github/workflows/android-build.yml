@@ -2,25 +2,34 @@ name: TASKLY Android build
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: taskly-android-build-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Verify preinstalled toolchain
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Verify toolchain
         run: |
           node --version
           npm --version
@@ -51,13 +60,12 @@ jobs:
           cp -a android/app/src/main/assets/public android/app/src/creator/assets/public
           rm -rf android/app/src/main/assets/public
 
-      - name: Build Public and Creator debug APKs
+      - name: Build both debug APKs
         run: |
-          ./android/gradlew --no-daemon -p android \
-            :app:assemblePublicDebug \
-            :app:assembleCreatorDebug
+          cd android
+          ./gradlew --no-daemon :app:assemblePublicDebug :app:assembleCreatorDebug
 
-      - name: Upload both test APKs
+      - name: Upload test APKs
         uses: actions/upload-artifact@v4
         with:
           name: taskly-public-and-creator-debug-apks
