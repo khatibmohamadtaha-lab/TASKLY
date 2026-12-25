@@ -10,6 +10,7 @@ import {
   Settings as SettingsIcon,
   Tags,
   User,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import { useStore } from '../lib/store';
@@ -37,11 +38,13 @@ export function Sidebar({
   onNavigate,
   open,
   onClose,
+  isCreatorEdition,
 }: {
   route: string;
   onNavigate: (r: string) => void;
   open: boolean;
   onClose: () => void;
+  isCreatorEdition: boolean;
 }) {
   const { t, data } = useStore();
   const today = todayISO();
@@ -81,7 +84,7 @@ export function Sidebar({
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map(({ key, icon: Icon, labelKey }) => {
+          {(isCreatorEdition ? [...NAV_ITEMS, { key: 'creator', icon: ShieldCheck, labelKey: 'creatorConsole' as TranslationKey }] : NAV_ITEMS).map(({ key, icon: Icon, labelKey }) => {
             const active = route === key;
             return (
               <button
