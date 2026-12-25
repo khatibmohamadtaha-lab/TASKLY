@@ -30,6 +30,10 @@ export function UpdateProvider({children}:{children:ReactNode}){
    window.localStorage.setItem(LAST_CHECK_KEY,String(Date.now()));
    const version=await NativeUpdater.getAppVersion();
    const response=await NativeUpdater.fetchManifest({url:TASKLY_RELEASE_MANIFEST_URL,apiKey:TASKLY_SUPABASE_PUBLISHABLE_KEY});
+   const payload: unknown = JSON.parse(response.body);
+   if (payload && typeof payload === 'object' && !Array.isArray(payload) && 'release' in payload && (payload as {release:unknown}).release === null) {
+    setCurrentVersion(version);setManifest(null);setLastChecked(new Date().toISOString());setHasChecked(true);return;
+   }
    const latest=parseUpdateManifest(response.body,repository);
    setCurrentVersion(version);setManifest(isUpdateAvailable(version.versionCode,latest)?latest:null);
    setLastChecked(new Date().toISOString());setHasChecked(true);
