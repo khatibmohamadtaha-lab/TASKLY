@@ -5,14 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build-edition.mjs public",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test:updates": "node --experimental-strip-types --test tests/updater-manifest.test.mjs",
     "android:add": "cap add android",
-    "android:sync": "npm run build && cap sync android",
-    "android:open": "cap open android"
+    "android:sync": "npm run build:public && cap sync android",
+    "android:open": "cap open android",
+    "build:public": "node scripts/build-edition.mjs public",
+    "build:creator": "node scripts/build-edition.mjs creator",
+    "android:sync:creator": "npm run build:creator && cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
