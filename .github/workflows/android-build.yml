@@ -1,4 +1,5 @@
 name: TASKLY Android build
+# Re-trigger build after Actions allowlist configuration
 
 on:
   push:
