@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-latest
+    # Use the macOS hosted pool as an independent fallback while GitHub's
+    # Linux and Windows runner pools are failing before job allocation.
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - name: Check out source
@@ -30,15 +32,13 @@ jobs:
           cache: gradle
 
       - name: Verify toolchain
-        shell: pwsh
         run: |
           node --version
           npm --version
           java -version
-          if (!(Test-Path "android/gradlew.bat")) { throw "Gradle wrapper missing" }
+          test -f android/gradlew
 
       - name: Install dependencies and run checks
-        shell: pwsh
         run: |
           npm ci
           npm run test:updates
@@ -46,33 +46,26 @@ jobs:
           npm run typecheck
 
       - name: Prepare Public web assets
-        shell: pwsh
         run: |
           npm run build:public
           npx cap sync android
-          New-Item -ItemType Directory -Force "android/app/src/public/assets" | Out-Null
-          if (Test-Path "android/app/src/public/assets/public") { Remove-Item -Recurse -Force "android/app/src/public/assets/public" }
-          Copy-Item -Recurse "android/app/src/main/assets/public" "android/app/src/public/assets/public"
+          mkdir -p android/app/src/public/assets
+          rm -rf android/app/src/public/assets/public
+          cp -R android/app/src/main/assets/public android/app/src/public/assets/public
 
       - name: Prepare Creator web assets
-        shell: pwsh
         run: |
           npm run build:creator
           npx cap sync android
-          New-Item -ItemType Directory -Force "android/app/src/creator/assets" | Out-Null
-          if (Test-Path "android/app/src/creator/assets/public") { Remove-Item -Recurse -Force "android/app/src/creator/assets/public" }
-          Copy-Item -Recurse "android/app/src/main/assets/public" "android/app/src/creator/assets/public"
-          Remove-Item -Recurse -Force "android/app/src/main/assets/public"
+          mkdir -p android/app/src/creator/assets
+          rm -rf android/app/src/creator/assets/public
+          cp -R android/app/src/main/assets/public android/app/src/creator/assets/public
+          rm -rf android/app/src/main/assets/public
 
       - name: Build both debug APKs
-        shell: pwsh
         run: |
-          Push-Location android
-          try {
-            .\gradlew.bat --no-daemon :app:assemblePublicDebug :app:assembleCreatorDebug
-          } finally {
-            Pop-Location
-          }
+          cd android
+          ./gradlew --no-daemon :app:assemblePublicDebug :app:assembleCreatorDebug
 
       - name: Upload test APKs
         uses: actions/upload-artifact@v4
