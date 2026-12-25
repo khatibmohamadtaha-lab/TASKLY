@@ -37,6 +37,7 @@ export const translations = {
     chooseFile: 'Choose APK file',
     publisherNotConfigured: 'Publishing is not connected to a secure release server yet. Selecting a file does not upload or publish it.',
     creatorConsoleLocalOnly: 'Creator edition is a separate app package. Server-side identity checks are still required before enabling release management.',
+    creatorLogin: 'Creator sign in', creatorRegister: 'Create account', creatorLogout: 'Sign out', creatorEmail: 'Email address', creatorPassword: 'Password', creatorSession: 'Signed in', creatorUserId: 'Account ID', creatorRolePending: 'Your account is signed in, but it has not been granted owner access yet. Share the Account ID with the project owner to complete setup.', creatorRoleReady: 'Owner access confirmed. Release publishing is enabled.', creatorAuthRequired: 'Sign in with the creator account to continue.', creatorAuthError: 'Authentication failed', creatorVersionCode: 'Version code', creatorVersionName: 'Version name', creatorReleaseNotes: 'Release notes', creatorPublishing: 'Publishing…', creatorPublished: 'Release published successfully.', creatorPublishFailed: 'Release could not be published.', creatorUploadHint: 'APK must be signed, no larger than 100 MB, and use a new version code.',
 
     // Tasks
     tasks: 'Tasks',
@@ -353,6 +354,7 @@ export const translations = {
     chooseFile: 'انتخاب فایل APK',
     publisherNotConfigured: 'انتشار هنوز به سرور امن متصل نشده است. انتخاب فایل به معنی بارگذاری یا انتشار آن نیست.',
     creatorConsoleLocalOnly: 'نسخه سازنده برنامه‌ای جداگانه است. پیش از فعال‌سازی مدیریت انتشار، احراز هویت سمت سرور لازم است.',
+    creatorLogin: 'ورود سازنده', creatorRegister: 'ایجاد حساب', creatorLogout: 'خروج', creatorEmail: 'نشانی ایمیل', creatorPassword: 'گذرواژه', creatorSession: 'واردشده', creatorUserId: 'شناسه حساب', creatorRolePending: 'وارد حساب شده‌اید، اما هنوز دسترسی مالک ندارید. شناسه حساب را برای تکمیل راه‌اندازی به مالک پروژه بدهید.', creatorRoleReady: 'دسترسی مالک تأیید شد. انتشار نسخه فعال است.', creatorAuthRequired: 'برای ادامه با حساب سازنده وارد شوید.', creatorAuthError: 'احراز هویت ناموفق بود', creatorVersionCode: 'کد نسخه', creatorVersionName: 'نام نسخه', creatorReleaseNotes: 'یادداشت انتشار', creatorPublishing: 'در حال انتشار…', creatorPublished: 'نسخه با موفقیت منتشر شد.', creatorPublishFailed: 'انتشار نسخه انجام نشد.', creatorUploadHint: 'فایل APK باید امضاشده، حداکثر ۱۰۰ مگابایت و دارای کد نسخه جدید باشد.',
 
     tasks: 'کارها',
     myTasks: 'کارهای من',
