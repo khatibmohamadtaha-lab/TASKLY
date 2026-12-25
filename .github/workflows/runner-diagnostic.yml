@@ -15,8 +15,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Confirm GitHub-hosted runner starts
-        run: |
-          echo "TASKLY runner diagnostic started"
-          echo "Runner: $RUNNER_OS"
-          echo "Diagnostic commit: action-checkout-test"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Confirm Node runtime
+        run: node --version
