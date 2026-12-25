@@ -33,15 +33,34 @@ jobs:
           npm run test:updates
           npm run lint
           npm run typecheck
-          npm run android:sync
 
-      - name: Build Android debug APK
-        run: ./android/gradlew --no-daemon -p android :app:assembleDebug
+      - name: Prepare Public web assets
+        run: |
+          npm run build:public
+          npx cap sync android
+          mkdir -p android/app/src/public/assets
+          rm -rf android/app/src/public/assets/public
+          cp -a android/app/src/main/assets/public android/app/src/public/assets/public
 
-      - name: Upload debug APK
+      - name: Prepare Creator web assets
+        run: |
+          npm run build:creator
+          npx cap sync android
+          mkdir -p android/app/src/creator/assets
+          rm -rf android/app/src/creator/assets/public
+          cp -a android/app/src/main/assets/public android/app/src/creator/assets/public
+          rm -rf android/app/src/main/assets/public
+
+      - name: Build Public and Creator debug APKs
+        run: |
+          ./android/gradlew --no-daemon -p android \
+            :app:assemblePublicDebug \
+            :app:assembleCreatorDebug
+
+      - name: Upload both test APKs
         uses: actions/upload-artifact@v4
         with:
-          name: taskly-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: taskly-public-and-creator-debug-apks
+          path: android/app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
           retention-days: 7
