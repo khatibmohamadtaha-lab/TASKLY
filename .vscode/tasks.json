@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "TASKLY: Build both Android debug APKs",
+      "type": "shell",
+      "command": "npm run android:build:debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "TASKLY: Build Public APK",
+      "type": "shell",
+      "command": "npm run android:build:debug -- public",
+      "problemMatcher": []
+    },
+    {
+      "label": "TASKLY: Build Creator APK",
+      "type": "shell",
+      "command": "npm run android:build:debug -- creator",
+      "problemMatcher": []
+    }
+  ]
+}
