@@ -13,8 +13,10 @@ jobs:
   runner-check:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out source
+        uses: actions/checkout@v4
       - name: Confirm GitHub-hosted runner starts
         run: |
           echo "TASKLY runner diagnostic started"
           echo "Runner: $RUNNER_OS"
-          echo "Diagnostic commit: retry-2"
+          echo "Diagnostic commit: action-checkout-test"
