@@ -37,12 +37,8 @@ android {
 
     // Each flavor packages its own Capacitor web bundle.
     sourceSets {
-        public {
-            assets.srcDirs = ['src/public/assets']
-        }
-        creator {
-            assets.srcDirs = ['src/creator/assets']
-        }
+        getByName("public").assets.srcDirs = ['src/public/assets']
+        getByName("creator").assets.srcDirs = ['src/creator/assets']
     }
 
     defaultConfig {
