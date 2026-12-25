@@ -17,3 +17,4 @@ jobs:
         run: |
           echo "TASKLY runner diagnostic started"
           echo "Runner: $RUNNER_OS"
+          echo "Diagnostic commit: retry-2"
