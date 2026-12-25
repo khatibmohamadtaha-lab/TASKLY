@@ -2,7 +2,7 @@ export type Lang = 'en' | 'fa';
 
 export const translations = {
   en: {
-    appName: 'TASKLY',
+    appName: import.meta.env.VITE_TASKLY_EDITION === 'creator' ? 'TASKLY CREATOR' : 'TASKLY',
     brand: 'KHATIB GROUP',
     tagline: 'A smarter way to organize your life',
     loading: 'Loading…',
@@ -27,6 +27,16 @@ export const translations = {
     navProfile: 'Profile',
     menu: 'Menu',
     quickNavigation: 'Quick navigation',
+
+    creatorConsole: 'Creator Console',
+    creatorEdition: 'TASKLY Creator Edition',
+    creatorEditionDesc: 'A separate build for the project owner.',
+    creatorSecurityNotice: 'This screen is not an authenticated administrator panel yet. Publishing is disabled until a secure server-side creator account and release service are configured.',
+    publishUpdate: 'Publish an update',
+    selectApk: 'Select the signed Android APK built on your computer.',
+    chooseFile: 'Choose APK file',
+    publisherNotConfigured: 'Publishing is not connected to a secure release server yet. Selecting a file does not upload or publish it.',
+    creatorConsoleLocalOnly: 'Creator edition is a separate app package. Server-side identity checks are still required before enabling release management.',
 
     // Tasks
     tasks: 'Tasks',
@@ -309,7 +319,7 @@ export const translations = {
   },
 
   fa: {
-    appName: 'TASKLY',
+    appName: import.meta.env.VITE_TASKLY_EDITION === 'creator' ? 'TASKLY سازنده' : 'TASKLY',
     brand: 'KHATIB GROUP',
     tagline: 'راهی هوشمندتر برای نظم در زندگی',
     loading: 'در حال بارگذاری…',
@@ -333,6 +343,16 @@ export const translations = {
     navProfile: 'پروفایل',
     menu: 'منو',
     quickNavigation: 'پیمایش سریع',
+
+    creatorConsole: 'پنل سازنده',
+    creatorEdition: 'نسخه سازنده TASKLY',
+    creatorEditionDesc: 'نسخه‌ای جداگانه برای مالک پروژه.',
+    creatorSecurityNotice: 'این صفحه هنوز پنل مدیریت احراز هویت‌شده نیست. انتشار تا زمان راه‌اندازی حساب امن سازنده و سرویس انتشار سمت سرور غیرفعال است.',
+    publishUpdate: 'انتشار به‌روزرسانی',
+    selectApk: 'فایل APK امضاشده‌ای را که روی رایانه ساخته‌اید انتخاب کنید.',
+    chooseFile: 'انتخاب فایل APK',
+    publisherNotConfigured: 'انتشار هنوز به سرور امن متصل نشده است. انتخاب فایل به معنی بارگذاری یا انتشار آن نیست.',
+    creatorConsoleLocalOnly: 'نسخه سازنده برنامه‌ای جداگانه است. پیش از فعال‌سازی مدیریت انتشار، احراز هویت سمت سرور لازم است.',
 
     tasks: 'کارها',
     myTasks: 'کارهای من',
